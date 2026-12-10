@@ -4,17 +4,22 @@ PAGE_SIZE = 3
 
 
 class Node:
+    """Node lưu mã khách và liên kết đến node tiếp theo."""
+
     def __init__(self, value, next=None):
         self.value = value
         self.next = next
 
 
 class PreorderList:
+    """Danh sách liên kết đơn có con trỏ đầu và cuối."""
+
     def __init__(self):
         self.head = None
         self.tail = None
 
     def to_text(self):
+        """Có sẵn. Chuỗi dạng A -> B -> None."""
         parts = []
         current = self.head
         while current is not None:
@@ -23,6 +28,7 @@ class PreorderList:
         return " -> ".join(parts + ["None"])
 
     def count(self):
+        """Đếm số node bằng cách duyệt từ head."""
         total = 0
         current = self.head
         while current is not None:
@@ -31,6 +37,7 @@ class PreorderList:
         return total
 
     def add_last(self, value):
+        """Thêm node mới vào cuối danh sách."""
         new_node = Node(value)
         if self.head is None:
             self.head = new_node
@@ -40,6 +47,7 @@ class PreorderList:
             self.tail = new_node
 
     def get(self, index):
+        """Lấy giá trị tại chỉ số bắt đầu từ 0."""
         if index < 0:
             raise IndexError("Chỉ số ngoài phạm vi")
         current = self.head
@@ -52,6 +60,7 @@ class PreorderList:
         return current.value
 
     def insert_at(self, index, value):
+        """Chèn giá trị tại chỉ số từ 0 đến count()."""
         if index < 0:
             raise IndexError("Chỉ số ngoài phạm vi")
         new_node = Node(value)
@@ -74,6 +83,7 @@ class PreorderList:
             self.tail = new_node
 
     def remove_at(self, index):
+        """Xóa node tại chỉ số bắt đầu từ 0 và trả về giá trị."""
         if index < 0 or self.head is None:
             raise IndexError("Chỉ số ngoài phạm vi")
         if index == 0:
@@ -97,6 +107,7 @@ class PreorderList:
 
 
 def make_list():
+    """Có sẵn. Tạo danh sách mẫu KH101 đến KH105."""
     customers = PreorderList()
     for k in range(101, 106):
         customers.add_last("KH%d" % k)
@@ -104,9 +115,11 @@ def make_list():
 
 
 def check_code(customers, text):
+    # Chuẩn hóa mã trước khi kiểm tra định dạng và mã trùng.
     code = text.strip().upper()
     if len(code) != 5 or code[:2] != "KH" or not code[2:].isdigit():
         raise ValueError("Mã khách phải có dạng KH và 3 chữ số")
+    # Duyệt danh sách để bảo đảm mã khách chưa tồn tại.
     current = customers.head
     while current is not None:
         if current.value == code:
@@ -116,6 +129,7 @@ def check_code(customers, text):
 
 
 def parse_position(text, largest):
+    # Chuyển vị trí nhập vào thành số nguyên.
     try:
         position = int(text.strip())
     except (ValueError, AttributeError):
@@ -127,12 +141,14 @@ def parse_position(text, largest):
 
 def deposit(customers, text):
     code = check_code(customers, text)
+    # Vị trí mới luôn là số lượng hiện tại cộng một.
     position = customers.count() + 1
     customers.add_last(code)
     return code, position
 
 
 def prioritize(customers, text, position_text):
+    # Theo yêu cầu, kiểm tra mã trùng trước khi kiểm tra vị trí.
     code = check_code(customers, text)
     position = parse_position(position_text, customers.count() + 1)
     customers.insert_at(position - 1, code)
@@ -152,6 +168,7 @@ def page(customers, start_text):
     total = customers.count()
     start = parse_position(start_text, total)
     result = []
+    # Tìm node ở vị trí bắt đầu, sau đó lấy tối đa ba node.
     current = customers.head
     position = 1
     while current is not None and position < start:
